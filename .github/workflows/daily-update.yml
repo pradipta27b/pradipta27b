@@ -1,0 +1,41 @@
+name: Daily Profile Update
+
+on:
+  schedule:
+    - cron: '30 4 * * *' # Runs daily at 10:00 AM IST (04:30 UTC)
+  workflow_dispatch:      # Allows manual runs anytime
+
+jobs:
+  update-readme:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GH_PAT }}
+
+      - name: Update README with daily status
+        run: |
+          DATE=$(TZ='Asia/Kolkata' date '+%Y-%m-%d')
+          QUOTES=(
+            "Automating things so I don't have to do them twice."
+            "Building with Python, Flask, JS & R."
+            "Deploying cloud infrastructure on AWS."
+            "Writing clean code and shipping fast."
+            "Learning something new every commit."
+          )
+          QUOTE=${QUOTES[$RANDOM % ${#QUOTES[@]}]}
+          cat <<EOF > README.md
+          ### Hi there, I'm Pradipta 👋
+
+          - 🔭 Building full-stack apps & cloud deployments
+          - 💻 Stack: Python, Flask, JavaScript, R, SQL, AWS
+          - 💬 Daily status ($DATE): *$QUOTE*
+          EOF
+
+      - name: Commit and push
+        run: |
+          git config user.name "pradipta27b"
+          git config user.email "271778048+pradipta27b@users.noreply.github.com"
+          git add README.md
+          git diff --quiet && git diff --staged --quiet || git commit -m "chore: daily profile update"
+          git push
