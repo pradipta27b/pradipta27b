@@ -19,27 +19,21 @@ jobs:
         id: check_day
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "skip=false" >> $GITHUB_OUTPUT
+            echo "skip=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
           YEAR_WEEK=$(TZ='Asia/Kolkata' date '+%G-W%V')
           TODAY_NUM=$(TZ='Asia/Kolkata' date '+%u') # 1=Mon ... 7=Sun
 
-          # Deterministically pick 2 distinct rest days (1-7) for this week
-          REST_DAYS=$(python3 -c "
-          import random
-          random.seed('$YEAR_WEEK')
-          days = random.sample(range(1, 8), 2)
-          print(' '.join(map(str, days)))
-          ")
+          REST_DAYS=$(python3 -c "import random; random.seed('$YEAR_WEEK'); print(' '.join(map(str, random.sample(range(1, 8), 2))))")
 
           echo "Week: $YEAR_WEEK | Today: $TODAY_NUM | Rest days: $REST_DAYS"
           if echo "$REST_DAYS" | grep -qw "$TODAY_NUM"; then
             echo "Skipping today (scheduled weekly rest day)."
-            echo "skip=true" >> $GITHUB_OUTPUT
+            echo "skip=true" >> "$GITHUB_OUTPUT"
           else
-            echo "skip=false" >> $GITHUB_OUTPUT
+            echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Update README with daily status
